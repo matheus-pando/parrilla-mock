@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#18241D">
+<title>Parrilla e Batataço (protótipo)</title>
+<meta name="claude:search" content="Protótipo de app de comida com parrilla e batata recheada. Permite simular um pedido por chat, acompanhar o status, pedir orçamento ou reserva pelo WhatsApp e ver os pedidos ligados a um número. Visual verde, amarelo e vermelho.">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--verde:#12503A;--amarelo:#FFC632;--pimenta:#C8321A;--papel:#FFFBF0;--tinta:#18241D;--linha:#E4DCC6;--ease-out:cubic-bezier(.23,1,.32,1)}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+html,body{overscroll-behavior:none}
+button,a,label{touch-action:manipulation}
+button,.btn,nav a{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0d3b2b;color:var(--tinta);font:16px/1.5 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;line-height:1.1}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pimenta);outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<style>
+.app{max-width:440px;margin:0 auto;height:100vh;height:100dvh;background:var(--papel);display:flex;flex-direction:column}
+.demo{background:var(--tinta);color:var(--papel);font-size:12px;text-align:center;padding:calc(4px + env(safe-area-inset-top,0px)) 8px 4px}
+main{flex:1;overflow-y:auto;min-height:0;overscroll-behavior:contain}
+.tela{min-height:100%;display:flex;flex-direction:column}
+.topo{background:var(--verde);color:var(--papel);padding:20px}
+.topo h2{font-size:26px}
+.corpo{padding:20px;display:flex;flex-direction:column;gap:14px}
+nav{display:grid;grid-template-columns:repeat(5,1fr);border-top:2px solid var(--tinta);background:var(--papel);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav a{text-decoration:none;color:var(--tinta);text-align:center;font-size:12px;font-weight:600;padding:8px 0 10px}
+nav svg{display:block;width:22px;height:22px;margin:0 auto 2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav a:active svg{transform:scale(.9)}
+nav svg{transition:transform 140ms var(--ease-out)}
+nav a[aria-current]{background:var(--amarelo)}
+.btn{display:block;width:100%;text-align:center;text-decoration:none;border:2px solid var(--tinta);border-radius:12px;padding:13px 16px;font-weight:800;background:var(--amarelo);color:var(--tinta)}
+.btn.sec{background:var(--papel)}
+.btn,#opcoes button,#envio button{transition:transform 140ms var(--ease-out),box-shadow 140ms var(--ease-out),filter 140ms ease}
+.btn:active,#opcoes button:active,#envio button:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.btn:hover,#opcoes button:hover,#envio button:hover{filter:brightness(1.06)}}
+.entra{transition:opacity 220ms var(--ease-out),transform 220ms var(--ease-out)}
+@starting-style{.entra{opacity:0;transform:translateY(6px) scale(.97)}}
+#opcoes button.entra{transition:opacity 220ms var(--ease-out),transform 220ms var(--ease-out)}
+.cartao{border:2px solid var(--linha);border-radius:14px;padding:14px;background:#fff}
+.suave{color:#566259;font-size:14px}
+label{display:block;font-weight:600}
+input,textarea{width:100%;margin-top:4px;border:2px solid var(--tinta);border-radius:10px;padding:10px 12px;background:#fff}
+.erro{color:var(--pimenta);font-weight:600;font-size:14px}
+</style>
+<div class="app">
+<div class="demo">Protótipo de demonstração. Nome, cardápio e preços são fictícios.</div>
+<main id="main">
+
+<style>
+.hero{background:var(--verde);color:var(--papel);padding:36px 24px 0;text-align:center}
+.hero h1{font-size:44px;color:var(--amarelo);text-shadow:3px 3px 0 var(--pimenta)}
+.hero p{margin-top:12px}
+.hero svg{display:block;width:100%;max-width:340px;margin:12px auto 0}
+.grelha{height:26px;background:repeating-linear-gradient(90deg,var(--tinta) 0 8px,transparent 8px 22px);border-top:6px solid var(--tinta);background-color:var(--verde)}
+.acoes{padding:28px 24px;display:flex;flex-direction:column;gap:14px;margin-top:auto}
+.acoes .btn{font-family:"Alfa Slab One",serif;font-weight:400;font-size:22px;padding:18px;box-shadow:4px 4px 0 var(--tinta)}
+.acoes .btn small{display:block;font:600 14px Figtree,sans-serif}
+.acoes .btn.sec{background:var(--pimenta);color:#fff}
+.acoes .btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--tinta)}
+</style>
+<section class="tela" data-tela="inicio">
+  <div class="hero">
+    <h1>Parrilla e Batataço</h1>
+    <p>Carne na brasa e batata recheada até a tampa.</p>
+    <svg viewBox="0 0 340 170" role="img" aria-label="Ilustração de um espeto na brasa e uma batata recheada">
+      <g stroke="#18241D" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M14 62H166" fill="none" stroke="#FFFBF0"/>
+        <g fill="#8F3B22"><rect x="34" y="42" width="34" height="40" rx="10"/><rect x="100" y="42" width="34" height="40" rx="10"/></g>
+        <g fill="#C8321A"><rect x="70" y="47" width="28" height="30" rx="12"/></g>
+        <path d="M45 150c-18-24 6-30 8-50 14 14 8 24 16 30 4-8 4-14 10-20 4 18 22 24 8 40zM112 150c-14-18 4-28 8-42 8 10 4 18 12 24 2-6 6-8 8-12 8 14 8 22-4 30z" fill="#FFC632"/>
+        <path d="M184 112c0 62 142 62 142 0z" fill="#C98F4A"/>
+        <path d="M184 112c2-24 20-22 28-38 14 8 22-16 44-8 14-16 30 2 32 10 22 0 38 14 38 36-12 14-22-2-34 10-12 10-22-6-36 4-14 8-22-10-38-2-16 6-24-2-34-12z" fill="#FFC632"/>
+        <g fill="#C8321A"><circle cx="222" cy="94" r="8"/><circle cx="270" cy="85" r="9"/><circle cx="300" cy="103" r="7"/></g>
+        <path d="M244 92l8 8M256 111l10-4M211 110l9 3" stroke="#12503A" stroke-width="6"/>
+      </g>
+    </svg>
+  </div>
+  <div class="grelha"></div>
+  <div class="acoes">
+    <a class="btn" href="#pedir">Pedir<small>Parrilla ou batataço, pelo chat</small></a>
+    <a class="btn sec" href="#reservas">Reservas e orçamentos<small>Para o seu evento</small></a>
+  </div>
+</section>
+
+<style>
+[data-tela=pedir]{height:100%}
+#conversa{flex:1;overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:16px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:85%;padding:10px 14px;border-radius:16px;white-space:pre-line}
+.bot{transform-origin:bottom left;align-self:flex-start;background:#fff;border:2px solid var(--linha);border-bottom-left-radius:4px}
+.eu{align-self:flex-end;background:var(--verde);color:#fff;border-bottom-right-radius:4px}
+#opcoes{display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px;max-height:40%;overflow-y:auto;overscroll-behavior:contain}
+#opcoes button{border:2px solid var(--tinta);border-radius:99px;background:var(--amarelo);padding:8px 14px;font-weight:600}
+#envio{display:flex;gap:8px;padding:8px 12px 12px}
+#envio input{margin:0;flex:1;min-width:0}
+#envio button{border:2px solid var(--tinta);border-radius:10px;background:var(--verde);color:#fff;padding:0 16px;font-weight:800}
+</style>
+<section class="tela" data-tela="pedir" hidden>
+  <div class="topo"><h2>Atendimento</h2><div>Atendente virtual (simulação)</div></div>
+  <div id="conversa" aria-live="polite"></div>
+  <div id="opcoes"></div>
+  <form id="envio"><input id="texto" aria-label="Sua mensagem" enterkeyhint="send" placeholder="Escreva sua mensagem" autocomplete="off"><button>Enviar</button></form>
+</section>
+
+<style>
+.linha{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.etapas{list-style:none;margin-top:10px}
+.etapas li{display:flex;gap:10px;align-items:center;color:#8a9089;padding:3px 0}
+.digitando{display:flex;gap:4px;padding:16px 14px}
+.digitando i{width:7px;height:7px;border-radius:50%;background:var(--verde);animation:pulsa 900ms ease-in-out infinite}
+.digitando i:nth-child(2){animation-delay:150ms}.digitando i:nth-child(3){animation-delay:300ms}
+@keyframes pulsa{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.entra,.btn,#opcoes button{transition-property:opacity,filter}
+.entra{transform:none!important}.btn:active,#opcoes button:active{transform:none}.digitando i{animation:none}}
+.etapas li::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid currentColor}
+.etapas li.ok{color:var(--verde);font-weight:600}
+.etapas li.ok::before{background:var(--verde);border-color:var(--verde)}
+.etapas li.agora{color:var(--tinta);font-weight:800}
+.etapas li.agora::before{background:var(--amarelo);border-color:var(--tinta)}
+</style>
+<section class="tela" data-tela="pedidos" hidden>
+  <div class="topo"><h2>Status do pedido</h2></div>
+  <div class="corpo">
+    <label>Número do pedido<input id="busca" inputmode="numeric" placeholder="Ex.: 1042"></label>
+    <div id="lista-status" style="display:flex;flex-direction:column;gap:14px"></div>
+    <p class="suave">Demonstração: o status avança sozinho a cada 30 segundos.</p>
+  </div>
+</section>
+
+<style>
+.tipo{display:flex;gap:8px;border:0}
+.tipo legend{font-weight:600;margin-bottom:4px}
+.tipo label{flex:1;display:flex;gap:8px;align-items:center;border:2px solid var(--tinta);border-radius:10px;padding:10px}
+.tipo input{width:auto;margin:0;accent-color:var(--verde)}
+#enviar-zap{background:#1F8F4E;color:#fff}
+#previa{white-space:pre-line}
+</style>
+<section class="tela" data-tela="reservas" hidden>
+  <div class="topo"><h2>Reservas e orçamentos</h2><div>Conte sobre o evento e continue pelo WhatsApp.</div></div>
+  <form class="corpo" id="form-evento" novalidate>
+    <fieldset class="tipo"><legend>O que você precisa?</legend>
+      <label><input type="radio" name="tipo" value="Orçamento" checked>Orçamento</label>
+      <label><input type="radio" name="tipo" value="Reserva">Reserva</label>
+    </fieldset>
+    <label>Seu nome<input name="nome" autocomplete="name"></label>
+    <label>Data do evento<input name="data" type="date"></label>
+    <label>Quantidade de pessoas<input name="pessoas" type="number" min="1" inputmode="numeric"></label>
+    <label>Observações (opcional)<textarea name="obs" rows="2"></textarea></label>
+    <p class="erro" id="erro-evento" role="alert" hidden></p>
+    <a class="btn" id="enviar-zap" href="https://wa.me/5511967521822" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
+    <div class="cartao entra" id="enviado" hidden>
+      <p><strong>Abrindo o WhatsApp.</strong> Toque em enviar por lá para concluir. Se não abriu, chame +55 11 96752-1822 e mande esta mensagem:</p>
+      <p id="previa" class="suave"></p>
+    </div>
+  </form>
+</section>
+
+<section class="tela" data-tela="conta" hidden>
+  <div class="topo"><h2>Minha conta</h2></div>
+  <div class="corpo">
+    <form id="form-conta" novalidate style="display:flex;flex-direction:column;gap:14px">
+      <p>Entre com seu WhatsApp para ver os pedidos guardados nele.</p>
+      <label>Número do WhatsApp<input id="fone" type="tel" autocomplete="tel" placeholder="(11) 90000-0000"></label>
+      <p class="erro" id="erro-conta" role="alert" hidden>Digite o DDD e o número, com 10 ou 11 dígitos.</p>
+      <button class="btn">Entrar</button>
+      <p class="suave">Demonstração: sem código de verificação. Os dados ficam só neste aparelho.</p>
+    </form>
+    <div id="logado" style="display:flex;flex-direction:column;gap:14px" hidden></div>
+  </div>
+</section>
+</main>
+<nav>
+  <a href="#inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Início</a>
+  <a href="#pedir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Pedir</a>
+  <a href="#pedidos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Pedidos</a>
+  <a href="#reservas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg>Reservas</a>
+  <a href="#conta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-8 15-8 16 0"/></svg>Conta</a>
+</nav>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const ZAP="5511967521822";
+const MENU={
+  "Parrilla":[["Parrilla individual",49],["Parrilla para 2",89],["Parrilla família",159]],
+  "Batataço":[["Batataço de costela",36],["Batataço de frango",30],["Batataço 4 queijos",32]]
+};
+let db={fone:"",pedidos:[],seq:1042};
+try{db=Object.assign(db,JSON.parse(localStorage.getItem("demo-parrilla"))||{})}catch(e){}
+const salvar=()=>{try{localStorage.setItem("demo-parrilla",JSON.stringify(db))}catch(e){}};
+const real=v=>"R$ "+v.toFixed(2).replace(".",",");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const foneBonito=f=>f.replace(/^(\d{2})(\d{4,5})(\d{4})$/,"($1) $2-$3");
+const lerFone=v=>{let d=v.replace(/\D/g,"");if(d.length>11&&d.startsWith("55"))d=d.slice(2);return d.length===10||d.length===11?d:""};
+
+/* chat */
+let carrinho=[],opcoes=[],aoDigitar=null,fila=Promise.resolve(),vez=0;
+function balao(t,quem){const d=document.createElement("div");d.className="msg "+quem+(quem==="bot"?" entra":"");d.textContent=t;$("#conversa").append(d);$("#conversa").scrollTop=1e9}
+function bot(t,ops=[],digitar=null){
+  opcoes=[];aoDigitar=null;$("#opcoes").innerHTML="";const v=vez;
+  fila=fila.then(()=>new Promise(r=>{
+    const d=document.createElement("div");d.className="msg bot entra digitando";d.setAttribute("aria-label","Digitando");d.innerHTML="<i></i><i></i><i></i>";
+    if(v===vez){$("#conversa").append(d);$("#conversa").scrollTop=1e9}
+    setTimeout(()=>{d.remove();
+    if(v===vez){
+      balao(t,"bot");opcoes=ops;aoDigitar=digitar;
+      ops.forEach(([rotulo,fn],i)=>{const b=document.createElement("button");b.type="button";b.className="entra";b.style.transitionDelay=[0,40,75,105,130][Math.min(i,4)]+"ms";b.textContent=rotulo;b.onclick=()=>{balao(rotulo,"eu");fn()};$("#opcoes").append(b);setTimeout(()=>{b.classList.remove("entra");b.style.transitionDelay=""},400)});
+      $("#conversa").scrollTop=1e9;
+    }
+    r()},550)}));
+}
+function comecar(){vez++;carrinho=[];$("#conversa").innerHTML="";bot("Oi! Bem-vindo 👋\nO que vai ser hoje?",categorias())}
+const categorias=()=>Object.keys(MENU).map(c=>[c,()=>itens(c)]);
+function itens(c){bot("Boa escolha! Qual "+(c==="Parrilla"?"tamanho de parrilla":"batataço")+" você quer?",[...MENU[c].map(([n,p])=>[n+" · "+real(p),()=>qtd(n,p)]),["Voltar",()=>bot("Sem problema. O que vai ser?",categorias())]])}
+function qtd(n,p){
+  const add=q=>{carrinho.push({n,p,q});resumo()};
+  bot("Quantas unidades?",[1,2,3,4].map(q=>[String(q),()=>add(q)]),t=>{const q=parseInt(t);q>0&&q<100?add(q):bot("Me diga um número de 1 a 99.");if(!(q>0&&q<100))qtd(n,p)});
+}
+const total=()=>carrinho.reduce((s,i)=>s+i.p*i.q,0);
+const texto=l=>l.map(i=>i.q+"x "+i.n).join("\n");
+function resumo(){bot("Anotado:\n"+texto(carrinho)+"\nTotal: "+real(total()),[["Adicionar mais",()=>bot("O que mais?",categorias())],["Fechar pedido",entrega],["Cancelar",comecar]])}
+function entrega(){bot("Entrega ou retirada?",[["Entrega",()=>endereco()],["Retirada",()=>contato("Retirada","")]])}
+function endereco(){bot("Qual o endereço? (pode inventar, é uma demonstração)",[],t=>contato("Entrega",t))}
+function contato(modo,end){
+  if(db.fone)return confirmar(modo,end);
+  bot("Qual seu WhatsApp, com DDD? O pedido fica guardado nele.",[],t=>{const f=lerFone(t);if(!f){bot("Não entendi o número.");return contato(modo,end)}db.fone=f;salvar();confirmar(modo,end)});
+}
+function confirmar(modo,end){
+  bot("Confirma?\n"+texto(carrinho)+"\n"+modo+(end?": "+end:"")+"\nWhatsApp: "+foneBonito(db.fone)+"\nTotal: "+real(total()),[["Confirmar pedido",()=>{
+    const id=++db.seq;db.pedidos.unshift({id,fone:db.fone,itens:carrinho,total:total(),modo,criado:Date.now()});salvar();carrinho=[];
+    bot("Pedido #"+id+" confirmado! 🔥",[["Acompanhar pedido",()=>{$("#busca").value=id;location.hash="pedidos"}],["Fazer outro pedido",comecar]]);
+  }],["Cancelar",comecar]]);
+}
+$("#envio").onsubmit=e=>{
+  e.preventDefault();const t=$("#texto").value.trim();if(!t)return;$("#texto").value="";balao(t,"eu");
+  if(aoDigitar)return aoDigitar(t);
+  const n=t.toLowerCase();
+  if(n.includes("parrilla"))return itens("Parrilla");
+  if(n.includes("batata"))return itens("Batataço");
+  const op=opcoes.find(([r])=>r.toLowerCase().startsWith(n));
+  if(op)return op[1]();
+  const atuais=opcoes;
+  bot("Sou uma atendente de demonstração. Escolha uma opção abaixo 🙂",atuais.length?atuais:categorias());
+};
+
+/* status e conta */
+const etapas=m=>["Recebido","Em preparo",m==="Entrega"?"Saiu para entrega":"Pronto para retirada",m==="Entrega"?"Entregue":"Retirado"];
+const passo=p=>Math.min(3,Math.floor((Date.now()-p.criado)/30000));
+const meus=()=>db.pedidos.filter(p=>p.fone===db.fone);
+function cartao(p,completo){
+  const a=passo(p),e=etapas(p.modo);
+  return `<article class="cartao"><div class="linha"><h3>Pedido #${p.id}</h3><strong>${real(p.total)}</strong></div>
+  <p class="suave">${new Date(p.criado).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})} · ${p.modo}</p>
+  <p>${p.itens.map(i=>i.q+"x "+esc(i.n)).join("<br>")}</p>`+
+  (completo?`<ol class="etapas">${e.map((n,i)=>`<li class="${i<a||a===3?"ok":i===a?"agora":""}">${n}</li>`).join("")}</ol>`:`<p><strong>${e[a]}</strong></p>`)+`</article>`;
+}
+const pintar=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
+function desenharStatus(){
+  const q=$("#busca").value.replace(/\D/g,"");
+  const l=q?db.pedidos.filter(p=>String(p.id)===q):meus();
+  pintar($("#lista-status"),l.length?l.map(p=>cartao(p,true)).join(""):
+    `<div class="cartao"><p>${q?"Nenhum pedido com esse número.":"Você ainda não tem pedidos."}</p><p><a href="#pedir">Fazer um pedido</a></p></div>`);
+}
+$("#busca").oninput=desenharStatus;
+function desenharConta(){
+  $("#form-conta").hidden=!!db.fone;$("#logado").hidden=!db.fone;
+  if(!db.fone)return;
+  const l=meus();
+  pintar($("#logado"),`<p>WhatsApp <strong>${foneBonito(db.fone)}</strong></p><h3>Meus pedidos</h3>`+
+    (l.length?l.map(p=>cartao(p,false)).join(""):`<p class="suave">Nenhum pedido neste número. <a href="#pedir">Fazer o primeiro</a></p>`)+
+    `<button class="btn sec" id="sair">Sair</button>`);
+  $("#sair").onclick=()=>{db.fone="";salvar();$("#busca").value="";comecar();desenharConta()};
+}
+$("#form-conta").onsubmit=e=>{e.preventDefault();const f=lerFone($("#fone").value);$("#erro-conta").hidden=!!f;if(f){db.fone=f;salvar();desenharConta()}};
+
+/* reservas */
+const fe=$("#form-evento"),hoje=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+fe.data.min=hoje;
+function mensagem(){
+  const d=fe.data.value.split("-").reverse().join("/");
+  return `Olá! Gostaria de um(a) ${fe.tipo.value.toLowerCase()} para evento.\n\nNome: ${fe.nome.value.trim()}\nData do evento: ${d}\nQuantidade de pessoas: ${fe.pessoas.value}`+(fe.obs.value.trim()?`\nObservações: ${fe.obs.value.trim()}`:"");
+}
+const atualizar=()=>{$("#enviar-zap").href="https://wa.me/"+ZAP+"?text="+encodeURIComponent(mensagem());$("#enviado").hidden=true};
+fe.oninput=fe.onchange=atualizar;
+function validar(){
+  const erro=!fe.nome.value.trim()?"Preencha seu nome.":!fe.data.value?"Escolha a data do evento.":fe.data.value<hoje?"Escolha uma data a partir de hoje.":!(+fe.pessoas.value>=1&&Number.isInteger(+fe.pessoas.value))?"Informe a quantidade de pessoas.":"";
+  $("#erro-evento").textContent=erro;$("#erro-evento").hidden=!erro;return !erro;
+}
+$("#enviar-zap").onclick=e=>{if(!validar()){e.preventDefault();return}atualizar();$("#previa").textContent=mensagem();$("#enviado").hidden=false};
+fe.onsubmit=e=>{e.preventDefault();$("#enviar-zap").click()};
+
+/* navegação */
+function rota(){
+  const h=location.hash.slice(1),t=document.querySelector(`[data-tela="${h}"]`)?h:"inicio";
+  document.querySelectorAll("[data-tela]").forEach(s=>s.hidden=s.dataset.tela!==t);
+  document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+t?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  $("#main").scrollTop=0;
+  if(t==="pedidos")desenharStatus();
+  if(t==="conta")desenharConta();
+  if(t==="pedir")$("#conversa").scrollTop=1e9;
+}
+addEventListener("hashchange",rota);
+setInterval(()=>{if(location.hash==="#pedidos")desenharStatus();if(location.hash==="#conta")desenharConta()},5000);
+comecar();rota();
+</script>
+</body>
+</html>
